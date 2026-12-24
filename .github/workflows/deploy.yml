@@ -1,0 +1,61 @@
+name: Deploy Dither Nature to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.8 and export templates
+        run: |
+          set -euo pipefail
+          BASE="https://github.com/godotengine/godot/releases/download/4.8-stable"
+          curl -fL -o godot.zip "$BASE/Godot_v4.8-stable_linux.x86_64.zip"
+          curl -fL -o templates.tpz "$BASE/Godot_v4.8-stable_export_templates.tpz"
+          unzip -q godot.zip
+          chmod +x Godot_v4.8-stable_linux.x86_64
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.8.stable"
+          unzip -q templates.tpz -d templates_extract
+          cp -r templates_extract/templates/* "$HOME/.local/share/godot/export_templates/4.8.stable/"
+          ./Godot_v4.8-stable_linux.x86_64 --version
+
+      - name: Import project
+        run: ./Godot_v4.8-stable_linux.x86_64 --headless --path . --import
+
+      - name: Export Web build
+        run: |
+          set -euo pipefail
+          mkdir -p build/web
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --export-release "Web" build/web/index.html
+          ls -la build/web
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
