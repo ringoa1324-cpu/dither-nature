@@ -1,0 +1,33 @@
+; Engine configuration file.
+; 森のしずく 〜ディザリングの森〜 - Godot 4 トップダウン・ローグライク
+; オーダード・ディザリング (Bayer 8x8) + 16色限定パレット
+
+config_version=5
+
+[application]
+
+config/name="森のしずく 〜ディザリングの森〜"
+config/description="Bayer行列のオーダード・ディザリングと16色限定パレットで描く、上から見るターン制ローグライク。森を10階まで降りて大樹の守り手を倒そう。"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+config/icon="res://icon.svg"
+
+[display]
+
+window/size/viewport_width=960
+window/size/viewport_height=540
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+window/handheld/orientation="landscape"
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+pointing/emulate_mouse_from_touch=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.18, 0.5, 0.76, 1)
+textures/canvas_textures/default_texture_filter=0
